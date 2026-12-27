@@ -84,20 +84,34 @@ footer{margin-top:40px;text-align:center;color:#5d6b7b;font-size:12px}
   .time{min-width:70px;font-size:11.5px}
 }
 .hero video{max-height:74vh}
+
+.gate{position:absolute;inset:0;display:none;place-items:center;background:rgba(4,6,10,.86);backdrop-filter:blur(10px);z-index:9;padding:18px}
+.gate.on{display:grid}
+.gatebox{width:min(380px,94%);background:#10161f;border:1px solid #22303e;border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.gatebox .lockico{font-size:24px;line-height:1;margin-bottom:10px}
+.gatebox h3{font-size:16px;font-weight:700;margin-bottom:7px}
+.gatebox p{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:15px}
+.gatebox input{width:100%;padding:12px 14px;border-radius:11px;border:1px solid #22303e;background:#0b1119;color:#fff;font-family:inherit;font-size:14px;text-align:center;letter-spacing:.5px;direction:ltr}
+.gatebox input:focus{outline:none;border-color:#33506b}
+.gatebox button{margin-top:10px;width:100%;padding:12px;border-radius:11px;border:none;background:linear-gradient(145deg,var(--red),#b42020);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.gmsg{margin-top:10px;font-size:12px;color:#ff9b9b;min-height:16px}
+.qbadge{position:absolute;top:16px;left:16px;background:rgba(7,9,13,.72);border:1px solid rgba(255,255,255,.10);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;direction:ltr;z-index:4}
 </style>
 </head>
 <body>
+
 <div class="wrap">
   <header>
-    <div class="brand"><div class="logo">⚽</div>
+    <div class="brand"><div class="logo">&#9917;</div>
       <div><h1>هدف اليوم</h1><span>أجمل الأهداف، كل يوم</span></div>
     </div>
     <nav><a class="on" href="#">الرئيسية</a><a href="#">الأهداف</a><a href="#">اللاعبون</a></nav>
   </header>
 
   <div class="hero">
-    <video id="v" src="goal-1080.mp4" poster="poster.jpg" preload="metadata" playsinline></video>
+    <video id="v" poster="poster.jpg" preload="none" playsinline></video>
     <div class="badge"><span class="dot"></span> هدف اليوم</div>
+    <div class="qbadge" id="qbadge">AUTO</div>
     <div class="play" id="playLayer">
       <button class="playbtn" id="bigPlay" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
     </div>
@@ -105,17 +119,26 @@ footer{margin-top:40px;text-align:center;color:#5d6b7b;font-size:12px}
       <button class="ctl" id="playBtn" aria-label="تشغيل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <div class="vol-wrap">
         <button class="ctl" id="mute" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
-        
       </div>
       <span class="time" id="t">0:00 / 0:12</span>
       <div class="track" id="track"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
       <div class="menu-wrap"><button class="pillbtn" id="spdBtn">1×</button>
         <div class="menu" id="spdMenu"><button data-rate="0.5">0.5×</button><button data-rate="0.75">0.75×</button><button data-rate="1" class="sel">عادي</button><button data-rate="1.25">1.25×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button></div>
       </div>
-      <div class="menu-wrap"><button class="pillbtn" id="qBtn">1080p</button>
-        <div class="menu" id="qMenu"><button data-q="1080" class="sel">1080p</button><button data-q="720">720p</button><button data-q="480">480p</button></div>
+      <div class="menu-wrap"><button class="pillbtn" id="qBtn">تلقائي</button>
+        <div class="menu" id="qMenu"><button data-q="auto" class="sel">تلقائي</button></div>
       </div>
       <button class="ctl" id="fs" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/></svg></button>
+    </div>
+    <div class="gate" id="gate">
+      <form class="gatebox" id="gateForm">
+        <div class="lockico">&#128274;</div>
+        <h3>الفيديو محمي</h3>
+        <p>اكتب كود المشاهدة عشان تشغّل الهدف</p>
+        <input id="gateCode" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="كود المشاهدة">
+        <button type="submit">تشغيل</button>
+        <div class="gmsg" id="gateMsg"></div>
+      </form>
     </div>
   </div>
 
@@ -153,41 +176,97 @@ footer{margin-top:40px;text-align:center;color:#5d6b7b;font-size:12px}
   </div>
   <footer>هدف اليوم — صفحة تجريبية</footer>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
+const FN='https://fnhlnxhmqufjwpqdeknv.supabase.co/functions/v1/goal-hls';
 const v=document.getElementById('v'),play=document.getElementById('playLayer'),
 fill=document.getElementById('fill'),knob=document.getElementById('knob'),
 t=document.getElementById('t'),track=document.getElementById('track'),
-playBtn=document.getElementById('playBtn');
+playBtn=document.getElementById('playBtn'),qbadge=document.getElementById('qbadge'),
+gate=document.getElementById('gate'),gateForm=document.getElementById('gateForm'),
+gateInput=document.getElementById('gateCode'),gateMsg=document.getElementById('gateMsg'),
+qBtn=document.getElementById('qBtn'),qMenu=document.getElementById('qMenu');
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const ICON_PAUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14"/><path d="M15 5v14"/></svg>';
+let hls=null,levels=[],curLevel=-1;
+
+function tok(){return sessionStorage.getItem('gtok')||''}
+function tokOk(){const p=tok().split('.');return p.length===3&&/^\d+$/.test(p[1])&&Number(p[1])*1000>Date.now()+20000}
+function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function sync(){const p=v.paused;playBtn.innerHTML=p?ICON_PLAY:ICON_PAUSE;play.style.display=p?'grid':'none';}
 function toggle(){v.paused?v.play():v.pause();}
-play.addEventListener('click',toggle);v.addEventListener('click',toggle);playBtn.addEventListener('click',e=>{e.stopPropagation();toggle();});
+play.addEventListener('click',toggle);v.addEventListener('click',()=>{if(!gate.classList.contains('on'))toggle()});
+playBtn.addEventListener('click',e=>{e.stopPropagation();toggle();});
 v.addEventListener('play',sync);v.addEventListener('pause',sync);
 v.addEventListener('timeupdate',()=>{const p=(v.currentTime/(v.duration||1))*100;fill.style.width=p+'%';knob.style.left=p+'%';t.textContent=fmt(v.currentTime)+' / '+fmt(v.duration||0);});
-function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 track.addEventListener('click',e=>{const r=track.getBoundingClientRect();v.currentTime=((e.clientX-r.left)/r.width)*(v.duration||0)});
-
 document.getElementById('mute').addEventListener('click',()=>{v.muted=!v.muted;});
-function drop(id,btn){const m=document.getElementById(id),b=document.getElementById(btn);
- b.addEventListener('click',e=>{e.stopPropagation();document.querySelectorAll('.menu').forEach(x=>{if(x!==m)x.classList.remove('open')});m.classList.toggle('open')});
- m.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;m.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');m.classList.remove('open');
-  if(t.dataset.rate){v.playbackRate=+t.dataset.rate;b.textContent=t.dataset.rate==='1'?'1×':t.dataset.rate+'×';}
-  if(t.dataset.q){b.textContent=t.dataset.q+'p';}
-  e.stopPropagation();});
-}
-drop('spdMenu','spdBtn');drop('qMenu','qBtn');
-document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open')));
 document.getElementById('fs').addEventListener('click',()=>{if(v.requestFullscreen)v.requestFullscreen()});
 
-const srcs={'1080':'goal-1080.mp4','720':'goal-720.mp4','480':'goal-480.mp4'};
-let cur='1080';
-const _drop=drop;
-function setQ(q){ if(q===cur) return; const t=v.currentTime, playing=!v.paused; cur=q; v.src=srcs[q]; v.load(); v.currentTime=t; if(playing) v.play(); }
-document.getElementById('qMenu').addEventListener('click',e=>{const b=e.target.closest('button'); if(b&&b.dataset.q) setQ(b.dataset.q);},true);
-const shareBtn=document.querySelector('.share .primary'), copyBtn=document.querySelectorAll('.share button')[1];
-if(shareBtn) shareBtn.addEventListener('click',async()=>{const d={title:document.title,text:'هدف مايكل أوليسي',url:location.href};
-  if(navigator.share){try{await navigator.share(d)}catch(e){}} else {await navigator.clipboard.writeText(location.href); shareBtn.textContent='اتنسخ'; setTimeout(()=>shareBtn.textContent='مشاركة',1500);}});
-if(copyBtn) copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href); copyBtn.textContent='اتنسخ'; setTimeout(()=>copyBtn.textContent='نسخ اللينك',1500);}catch(e){}});
+function openMenu(m,b){document.querySelectorAll('.menu').forEach(x=>{if(x!==m)x.classList.remove('open')});m.classList.toggle('open');}
+document.getElementById('spdBtn').addEventListener('click',e=>{e.stopPropagation();openMenu(document.getElementById('spdMenu'),null)});
+document.getElementById('spdMenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('#spdMenu button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ v.playbackRate=+b.dataset.rate;document.getElementById('spdBtn').textContent=b.dataset.rate==='1'?'1×':b.dataset.rate+'×';
+ document.getElementById('spdMenu').classList.remove('open');e.stopPropagation();});
+qBtn.addEventListener('click',e=>{e.stopPropagation();openMenu(qMenu,null)});
+qMenu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ qMenu.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ if(b.dataset.q==='auto'){curLevel=-1;if(hls)hls.currentLevel=-1;qBtn.textContent='تلقائي';qbadge.textContent='AUTO';}
+ else{const idx=Number(b.dataset.idx);curLevel=idx;if(hls)hls.currentLevel=idx;qBtn.textContent=b.dataset.q+'p';qbadge.textContent=b.dataset.q+'p';}
+ qMenu.classList.remove('open');e.stopPropagation();});
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open')));
+
+function buildLevels(ls){
+ levels=ls||[];const seen={};qMenu.innerHTML='';
+ const auto=document.createElement('button');auto.dataset.q='auto';auto.className='sel';auto.textContent='تلقائي';qMenu.appendChild(auto);
+ levels.map((l,i)=>({h:l.height||0,i})).filter(x=>x.h&&!seen[x.h]&&(seen[x.h]=1))
+  .sort((a,b)=>b.h-a.h).forEach(x=>{const b=document.createElement('button');b.dataset.q=String(x.h);b.dataset.idx=String(x.i);b.textContent=x.h+'p';qMenu.appendChild(b);});
+}
+function lock(msg){
+ if(hls){try{hls.destroy()}catch(e){}hls=null}
+ v.removeAttribute('src');try{v.load()}catch(e){}
+ gate.classList.add('on');play.style.display='none';gateMsg.textContent=msg||'';
+}
+function start(){
+ if(!tokOk()){lock('');return}
+ const url=FN+'?t='+encodeURIComponent(tok())+'&f='+encodeURIComponent('hls/master.m3u8');
+ gate.classList.remove('on');
+ if(window.Hls&&Hls.isSupported()){
+  if(hls){try{hls.destroy()}catch(e){}}
+  hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40});
+  hls.loadSource(url);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,(e,d)=>{buildLevels(d.levels);v.play().catch(()=>{});});
+  hls.on(Hls.Events.LEVEL_SWITCHED,(e,d)=>{if(curLevel<0&&levels[d.level])qbadge.textContent=(levels[d.level].height||'')+'p';});
+  hls.on(Hls.Events.ERROR,(e,d)=>{
+    if(d.fatal){
+      if(d.response&&d.response.code===401){lock('انتهت الجلسة، اكتب الكود تاني');return}
+      if(d.type===Hls.ErrorTypes.NETWORK_ERROR){hls.startLoad();return}
+      if(d.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError();return}
+      lock('مشكلة في التشغيل، جرّب تحديث الصفحة');
+    }
+  });
+ }else if(v.canPlayType('application/vnd.apple.mpegurl')){
+  v.src=url;v.addEventListener('loadedmetadata',()=>{v.play().catch(()=>{})},{once:true});
+ }else{lock('المتصفح ده مش بيدعم تشغيل الفيديو')}
+}
+gateForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const code=gateInput.value.trim();if(!code)return;
+ gateMsg.textContent='بنتحقق...';
+ try{
+  const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.token){gateMsg.textContent=(d.error==='too_many_attempts')?'محاولات كتير، استنى شوية وجرب تاني':'الكود غلط';return}
+  sessionStorage.setItem('gtok',d.token);gateInput.value='';gateMsg.textContent='';start();
+ }catch(err){gateMsg.textContent='مشكلة في الاتصال، جرب تاني'}
+});
+const shareBtn=document.querySelector('.share .primary'),copyBtn=document.querySelectorAll('.share button')[1];
+if(shareBtn)shareBtn.addEventListener('click',async()=>{const d={title:document.title,text:'هدف مايكل أوليسي',url:location.href};
+ if(navigator.share){try{await navigator.share(d)}catch(e){}}else{await navigator.clipboard.writeText(location.href);shareBtn.textContent='اتنسخ';setTimeout(()=>shareBtn.textContent='مشاركة',1500)}});
+if(copyBtn)copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);copyBtn.textContent='اتنسخ';setTimeout(()=>copyBtn.textContent='نسخ اللينك',1500)}catch(e){}});
+start();
 </script>
+
 </body></html>
